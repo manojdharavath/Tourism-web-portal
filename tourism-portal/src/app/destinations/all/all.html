@@ -1,107 +1,275 @@
 <div class="dest-page">
 
-  <h2>Explore Destinations ✈️</h2>
+  <div class="dest-hero">
+    <h2>{{ pageTitle }}</h2>
+    <p class="dest-subtitle">{{ pageSubtitle }}</p>
+
+    <div class="region-tabs">
+      <a routerLink="/destinations" routerLinkActive="active-region" [routerLinkActiveOptions]="{exact: true}">All India</a>
+      <a routerLink="/destinations/north" routerLinkActive="active-region">North</a>
+      <a routerLink="/destinations/south" routerLinkActive="active-region">South</a>
+      <a routerLink="/destinations/west" routerLinkActive="active-region">West</a>
+      <a routerLink="/destinations/east" routerLinkActive="active-region">East</a>
+    </div>
+  </div>
 
   <div class="search-container">
-    <input
-      type="text"
-      class="search-box"
-      placeholder="Search destination..."
-      [(ngModel)]="searchText"
-    />
+    <div class="search-input-wrap">
+      <i class="fa-solid fa-magnifying-glass search-icon"></i>
+      <input
+        type="text"
+        class="search-box"
+        placeholder="Search by city, state, landmark, or vibe..."
+        [(ngModel)]="searchText"
+        (ngModelChange)="onFilterChanged()"
+      />
+      <button
+        type="button"
+        class="clear-search-btn"
+        *ngIf="searchText"
+        (click)="searchText = ''; onFilterChanged()"
+        aria-label="Clear search"
+      >
+        &times;
+      </button>
+    </div>
   </div>
 
   <div class="filters-container">
 
     <div class="filter-bar">
-      <button (click)="selectedType='All'" [class.active]="selectedType === 'All'">All</button>
-      <button (click)="selectedType='Hill Station'" [class.active]="selectedType === 'Hill Station'">Hill</button>
-      <button (click)="selectedType='Beach'" [class.active]="selectedType === 'Beach'">Beach</button>
-      <button (click)="selectedType='Heritage'" [class.active]="selectedType === 'Heritage'">Heritage</button>
-      <button (click)="selectedType='Pilgrimage'" [class.active]="selectedType === 'Pilgrimage'">Pilgrimage</button>
-      <button (click)="selectedType='Wildlife'" [class.active]="selectedType === 'Wildlife'">Wildlife</button>
+      <button
+        *ngFor="let cat of categories"
+        (click)="selectedType = cat; onFilterChanged()"
+        [class.active]="selectedType === cat"
+      >
+        {{ cat === 'Hill Station' ? 'Hill' : cat }}
+        <span class="cat-count">{{ getCategoryCount(cat) }}</span>
+      </button>
     </div>
 
-    <div class="advanced-filters">
-      <select [(ngModel)]="selectedPopularitySort">
-        <option value="">Popularity</option>
-        <option value="high">High → Low</option>
-        <option value="low">Low → High</option>
+    <div class="advanced-filters" [class.four-col]="forcedRegion === 'All'">
+      <select *ngIf="forcedRegion === 'All'" [(ngModel)]="selectedRegion" (ngModelChange)="onFilterChanged()" aria-label="Filter by region">
+        <option value="All">All Regions</option>
+        <option value="North">North India</option>
+        <option value="South">South India</option>
+        <option value="West">West India</option>
+        <option value="East">East India</option>
       </select>
 
-      <select [(ngModel)]="selectedRatingFilter">
-        <option value="">Rating</option>
+      <select [(ngModel)]="selectedSort" (ngModelChange)="onFilterChanged()" aria-label="Sort destinations">
+        <option value="">Sort: Recommended</option>
+        <option value="high">Popularity: High → Low</option>
+        <option value="price-low">Price: Low → High</option>
+        <option value="price-high">Price: High → Low</option>
+        <option value="name">Name: A → Z</option>
+      </select>
+
+      <select [(ngModel)]="selectedRatingFilter" (ngModelChange)="onFilterChanged()" aria-label="Filter by rating">
+        <option value="">All Ratings</option>
         <option value="4+">4+ Stars</option>
-        <option value="5">5 Stars</option>
+        <option value="4.8+">Top Rated (4.8+)</option>
+        <option value="5">5 Stars Only</option>
       </select>
 
-      <select [(ngModel)]="selectedPriceFilter">
-        <option value="">Price</option>
-        <option value="budget">Budget-Friendly</option>
-        <option value="mid">Mid</option>
-        <option value="luxury">Luxury</option>
+      <select [(ngModel)]="selectedPriceFilter" (ngModelChange)="onFilterChanged()" aria-label="Filter by price">
+        <option value="">All Budgets</option>
+        <option value="budget">Budget (≤ ₹8,000)</option>
+        <option value="mid">Mid-Range (₹8k – ₹15k)</option>
+        <option value="luxury">Luxury (> ₹15,000)</option>
       </select>
+    </div>
+
+    <div class="results-meta">
+      <span>Showing <strong>{{ visibleDestinations.length }}</strong> of {{ filteredDestinations.length }} matching destinations</span>
+      <button type="button" class="reset-filters-btn" *ngIf="hasActiveFilters" (click)="resetFilters()">
+        Reset Filters ↺
+      </button>
     </div>
 
   </div>
 
-  <div class="cards-wrapper">
+  <!-- EMPTY STATE -->
+  <div class="empty-results" *ngIf="filteredDestinations.length === 0">
+    <div class="empty-emoji">🗺️</div>
+    <h3>No destinations match your filters</h3>
+    <p>Try clearing some filters or searching for another city or state.</p>
+    <button type="button" class="book-btn reset-cta" (click)="resetFilters()">Show All Destinations</button>
+  </div>
 
-    <div class="dest-card" *ngFor="let place of filteredDestinations">
+  <div class="cards-wrapper" *ngIf="filteredDestinations.length > 0">
+
+    <div class="dest-card" *ngFor="let place of visibleDestinations">
 
       <div class="left-section">
-        
-        <div class="image-wrapper">
-          <img [src]="place.image" alt="{{ place.name }}" />
-          
-          <button class="wishlist-btn" 
-                  [class.saved]="authService.isInWishlist(place)" 
-                  (click)="toggleWishlist(place)">
+        <div class="image-wrapper" (click)="openDetails(place)">
+          <img [src]="place.image" [alt]="place.name" loading="lazy" />
+          <span class="region-pill">{{ place.region }} India</span>
+          <span class="duration-pill">⏱ {{ place.duration }}</span>
+
+          <button
+            type="button"
+            class="wishlist-btn"
+            [class.saved]="authService.isInWishlist(place)"
+            (click)="toggleWishlist(place, $event)"
+            [attr.aria-label]="'Toggle wishlist for ' + place.name"
+          >
             {{ authService.isInWishlist(place) ? '❤️' : '🤍' }}
           </button>
         </div>
 
-        <button class="book-btn" (click)="bookTour(place)">
+        <button type="button" class="book-btn" (click)="bookTour(place)">
           Book Tour 🚀
         </button>
       </div>
 
       <div class="info">
-
-        <h3>
-          {{ place.name }}
-          <span class="badge">{{ place.type }}</span>
-        </h3>
+        <div class="info-top-row">
+          <h3>
+            {{ place.name }}
+            <span class="badge">{{ place.type }}</span>
+          </h3>
+          <span class="score-pill">★ {{ place.rating }}</span>
+        </div>
 
         <div class="stars">
           <span *ngFor="let s of [].constructor(place.popularity)">⭐</span>
         </div>
 
         <p class="state">📍 {{ place.location }}</p>
-        <p><strong>Price:</strong> ₹{{ place.price }}</p>
 
-        <p>{{ place.full }}</p>
+        <div class="quick-facts">
+          <span><strong>Est. Cost:</strong> ₹{{ place.price | number }}</span>
+          <span><strong>Best Time:</strong> {{ place.bestTime }}</span>
+          <span><strong>Ideal Trip:</strong> {{ place.duration }}</span>
+        </div>
+
+        <p class="desc-text">{{ place.full }}</p>
 
         <p><strong>Why Famous:</strong> {{ place.famousFor }}</p>
-        <p><strong>History:</strong> {{ place.history }}</p>
-        <p><strong>Best Time:</strong> {{ place.bestTime }}</p>
+        <p><strong>Nearest Hub:</strong> {{ place.nearestHub }}</p>
 
         <div class="nearby">
           <span *ngFor="let n of place.nearbyPlaces">{{ n }}</span>
         </div>
 
-    <button 
-      type="button" 
-      class="map-link" 
-      (click)="viewOnMap(place)"
-      style="background: none; border: none; color: #ff512f; cursor: pointer; text-decoration: underline; font-weight: bold; padding: 0;">
-      📍 View on Google Maps
-    </button>
-
+        <div class="card-actions-row">
+          <button type="button" class="details-btn" (click)="openDetails(place)">
+            📖 Full Travel Guide
+          </button>
+          <button type="button" class="map-link" (click)="viewOnMap(place)">
+            📍 View on Google Maps
+          </button>
+        </div>
       </div>
     </div>
 
   </div>
+
+  <!-- INFINITE SCROLL SENTINEL & STATUS -->
+  <div #scrollSentinel class="infinite-scroll-footer" *ngIf="filteredDestinations.length > 0">
+    <div class="scroll-loader" *ngIf="isLoadingMore">
+      <span class="spinner-dot"></span> Loading more destinations...
+    </div>
+    <button
+      type="button"
+      class="load-more-btn"
+      *ngIf="hasMoreDestinations && !isLoadingMore"
+      (click)="loadMoreDestinations()"
+    >
+      Scroll or Tap to Load More ({{ filteredDestinations.length - visibleDestinations.length }} remaining) ↓
+    </button>
+    <p class="end-of-list" *ngIf="!hasMoreDestinations">
+      ✨ You’ve explored all {{ filteredDestinations.length }} matching destinations!
+    </p>
+  </div>
+
+  <!-- NETWORK EXPANSION BANNER -->
+  <div class="network-banner">
+    <div class="network-icon">🌐</div>
+    <div>
+      <h3>We Have Reached &amp; Connected {{ destinations.length }} Destinations Across India</h3>
+      <p>
+        We are continuously working to expand our network and will soon increase our connections to bring even more hidden gems, heritage towns, and travel routes to YatraVerse!
+      </p>
+    </div>
+  </div>
+
+  <!-- DESTINATION DETAILS MODAL -->
+  <div class="detail-modal-overlay" *ngIf="selectedPlace" (click)="closeDetails()">
+    <div class="detail-modal" (click)="$event.stopPropagation()">
+      <button type="button" class="modal-close-btn" (click)="closeDetails()" aria-label="Close details">&times;</button>
+
+      <div class="modal-hero">
+        <img [src]="selectedPlace.image" [alt]="selectedPlace.name" />
+        <div class="modal-hero-overlay">
+          <div class="modal-badges">
+            <span class="badge">{{ selectedPlace.type }}</span>
+            <span class="badge region">{{ selectedPlace.region }} India</span>
+            <span class="badge rating">★ {{ selectedPlace.rating }}</span>
+          </div>
+          <h2>{{ selectedPlace.name }}</h2>
+          <p>📍 {{ selectedPlace.location }}</p>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-kpi-grid">
+          <div class="modal-kpi">
+            <small>Estimated Package</small>
+            <strong>₹{{ selectedPlace.price | number }}</strong>
+          </div>
+          <div class="modal-kpi">
+            <small>Best Time</small>
+            <strong>{{ selectedPlace.bestTime }}</strong>
+          </div>
+          <div class="modal-kpi">
+            <small>Recommended Stay</small>
+            <strong>{{ selectedPlace.duration }}</strong>
+          </div>
+        </div>
+
+        <p class="modal-overview">{{ selectedPlace.full }}</p>
+
+        <div class="modal-info-block">
+          <h4>🏛️ Heritage & Background</h4>
+          <p>{{ selectedPlace.history }}</p>
+        </div>
+
+        <div class="modal-info-block">
+          <h4>✨ Top Highlights & Experiences</h4>
+          <div class="highlights-grid">
+            <span class="highlight-chip" *ngFor="let h of selectedPlace.highlights">✓ {{ h }}</span>
+          </div>
+        </div>
+
+        <div class="modal-info-block">
+          <h4>🚆 Connectivity</h4>
+          <p>{{ selectedPlace.nearestHub }}</p>
+        </div>
+
+        <div class="modal-info-block">
+          <h4>🧭 Nearby Places to Combine</h4>
+          <div class="nearby">
+            <span *ngFor="let n of selectedPlace.nearbyPlaces">{{ n }}</span>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="modal-wish-btn" (click)="toggleWishlist(selectedPlace)">
+            {{ authService.isInWishlist(selectedPlace) ? '❤️ Saved' : '🤍 Save to Wishlist' }}
+          </button>
+          <button type="button" class="modal-map-btn" (click)="viewOnMap(selectedPlace)">
+            📍 Google Maps
+          </button>
+          <button type="button" class="book-btn modal-book-btn" (click)="bookTour(selectedPlace)">
+            Book This Trip 🚀
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="toast-message" [class.show]="toastMessage !== ''">
     {{ toastMessage }}
   </div>

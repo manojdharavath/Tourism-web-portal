@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { RouterModule, Router } from '@angular/router';
 import { AuthService } from '../auth.service';
 import { BookingService } from '../booking.service';
@@ -7,16 +8,20 @@ import { BookingService } from '../booking.service';
 @Component({
   selector: 'app-my-bookings',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, FormsModule, RouterModule],
   templateUrl: './my-bookings.html',
   styleUrl: './my-bookings.css',
 })
 export class MyBookingsComponent implements OnInit {
-  
   selectedTicket: any = null;
+  confirmCancelTicket: any = null;
+  isLoading = true;
+  searchQuery = '';
+  modeFilter = 'All';
+  statusBanner = '';
 
   constructor(
-    public authService: AuthService, 
+    public authService: AuthService,
     private router: Router,
     private bookingService: BookingService
   ) {}
@@ -26,20 +31,65 @@ export class MyBookingsComponent implements OnInit {
   }
 
   refreshBookings() {
-    // 1. Ask the JSON server for all bookings
+    this.isLoading = true;
     this.bookingService.getAllBookings().subscribe({
       next: (data) => {
-        // 2. Filter them so you only see tickets matching your login email
-        const myTickets = data.filter(b => 
-          b.contactEmail.toLowerCase() === this.authService.currentUser.email.toLowerCase()
+        const userEmail = (this.authService.currentUser.email || '').toLowerCase();
+        const serverTickets = data.filter(
+          (b) => (b.contactEmail || '').toLowerCase() === userEmail
         );
-        
-        // 3. Update the list the HTML is using
-        this.authService.myBookings = myTickets;
+
+        // Preserve any local session tickets not yet returned by server
+        const seenIds = new Set(serverTickets.map((t) => t.bookingId));
+        const localOnly = this.authService.myBookings.filter(
+          (b) => !seenIds.has(b.bookingId) && (b.contactEmail || '').toLowerCase() === userEmail
+        );
+
+        this.authService.myBookings = [...localOnly, ...serverTickets];
+        this.authService.saveSession();
+        this.isLoading = false;
       },
-      error: (err) => {
-        console.error("Database fetch failed", err);
-      }
+      error: () => {
+        this.isLoading = false;
+      },
+    });
+  }
+
+  get filteredBookings(): any[] {
+    const q = this.searchQuery.trim().toLowerCase();
+    return this.authService.myBookings.filter((b) => {
+      const modeOk = this.modeFilter === 'All' || b.travelMode === this.modeFilter;
+      const queryOk =
+        !q ||
+        (b.destination || '').toLowerCase().includes(q) ||
+        (b.bookingId || '').toLowerCase().includes(q) ||
+        (b.provider || '').toLowerCase().includes(q);
+      return modeOk && queryOk;
+    });
+  }
+
+  requestCancel(trip: any) {
+    this.confirmCancelTicket = trip;
+  }
+
+  dismissCancel() {
+    this.confirmCancelTicket = null;
+  }
+
+  confirmCancel() {
+    const trip = this.confirmCancelTicket;
+    if (!trip) return;
+    this.confirmCancelTicket = null;
+
+    this.bookingService.cancelBooking(trip.id || '', trip.bookingId).subscribe({
+      next: () => {
+        this.authService.removeBookingLocal(trip.bookingId);
+        if (this.selectedTicket?.bookingId === trip.bookingId) {
+          this.selectedTicket = null;
+        }
+        this.statusBanner = `Booking ${trip.bookingId} has been cancelled.`;
+        setTimeout(() => (this.statusBanner = ''), 3500);
+      },
     });
   }
 
@@ -56,6 +106,6 @@ export class MyBookingsComponent implements OnInit {
   }
 
   printTicket() {
-    window.print(); 
+    window.print();
   }
 }

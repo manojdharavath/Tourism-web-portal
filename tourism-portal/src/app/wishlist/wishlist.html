@@ -1,9 +1,14 @@
 <div class="page-wrapper">
   <div class="content-card">
-    
+
     <button class="top-back-btn" (click)="goBack()">← Back to Destinations</button>
 
-    <h2>My Wishlist ❤️</h2>
+    <div class="wishlist-header-row">
+      <h2>My Wishlist ❤️ <span class="count-badge" *ngIf="authService.myWishlist.length > 0">({{ authService.myWishlist.length }})</span></h2>
+      <button type="button" class="clear-btn" *ngIf="authService.myWishlist.length > 0" (click)="clearAll()">
+        Clear All
+      </button>
+    </div>
 
     <div class="empty-state" *ngIf="authService.myWishlist.length === 0">
       <div class="empty-icon">💔</div>
@@ -14,16 +19,21 @@
 
     <div class="wishlist-grid" *ngIf="authService.myWishlist.length > 0">
       <div class="wish-card" *ngFor="let item of authService.myWishlist">
-        
-        <img [src]="item.image || '/assets/placeholder.jpg'" alt="Destination">
-        
+
+        <div class="wish-img-box">
+          <img [src]="item.image || '/destinations/taj.jpg'" [alt]="item.name || 'Destination'">
+          <span class="wish-type" *ngIf="item.type">{{ item.type }}</span>
+        </div>
+
         <div class="wish-info">
           <h3>{{ item.name }}</h3>
-          <p class="price">Est. ₹{{ item.price || '5000' }}</p>
-          
+          <p class="wish-loc" *ngIf="item.location">📍 {{ item.location }}</p>
+          <p class="wish-time" *ngIf="item.bestTime">🗓 Best: {{ item.bestTime }}</p>
+          <p class="price">Est. ₹{{ (item.price || 5000) | number }}</p>
+
           <div class="action-buttons">
-            <button class="book-btn" (click)="bookNow(item)">Book Now</button>
-            <button class="remove-btn" (click)="removeFromWishlist(item)">🗑️</button>
+            <button type="button" class="book-btn" (click)="bookNow(item)">Book Now</button>
+            <button type="button" class="remove-btn" (click)="removeFromWishlist(item)" aria-label="Remove from wishlist">🗑️</button>
           </div>
         </div>
 

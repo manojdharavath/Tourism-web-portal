@@ -1,18 +1,19 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { provideHttpClient } from '@angular/common/http';
+import { WestComponent } from './west';
 
-import { West } from './west';
-
-describe('West', () => {
-  let component: West;
-  let fixture: ComponentFixture<West>;
+describe('WestComponent', () => {
+  let component: WestComponent;
+  let fixture: ComponentFixture<WestComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [West]
-    })
-    .compileComponents();
+      imports: [WestComponent],
+      providers: [provideRouter([]), provideHttpClient()],
+    }).compileComponents();
 
-    fixture = TestBed.createComponent(West);
+    fixture = TestBed.createComponent(WestComponent);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

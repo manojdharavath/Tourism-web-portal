@@ -50,6 +50,52 @@
 }
 .top-back-btn:hover { transform: translateX(-5px); color: #ff416c; }
 
+.profile-save-banner {
+  background: #ecfdf5;
+  color: #065f46;
+  border: 1px solid #a7f3d0;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-weight: 700;
+  margin-bottom: 18px;
+}
+
+.profile-stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.p-stat-card {
+  text-decoration: none;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 14px;
+  text-align: center;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.p-stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
+  border-color: #cbd5e1;
+}
+
+.p-stat-card strong {
+  display: block;
+  font-size: 1.35rem;
+  color: #ff4b2b;
+  font-weight: 800;
+}
+
+.p-stat-card span {
+  font-size: 0.82rem;
+  color: #475569;
+  font-weight: 700;
+}
+
 .edit-btn {
   margin-left: auto; background: #f1f5f9; border: 1px solid #e2e8f0; 
   padding: 10px 22px; border-radius: 30px; cursor: pointer; 

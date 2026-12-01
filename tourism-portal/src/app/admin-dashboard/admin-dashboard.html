@@ -1,68 +1,76 @@
 <div class="admin-wrapper" *ngIf="isVisible">
-  
+
   <div class="admin-header">
     <div class="header-content">
       <h1>🛡️ Business Command Center</h1>
-      <p>Operational Overview & Revenue Intelligence</p>
+      <p>Real-Time Revenue &amp; Booking Intelligence • Verified Admin: {{ authService.currentUser.name }}</p>
     </div>
     <button class="logout-btn" (click)="authService.logout()">
-       <i class="fa-solid fa-power-off"></i> Secure Logout
+      <i class="fa-solid fa-power-off"></i> Secure Logout
     </button>
   </div>
 
+  <!-- LIVE KPI STAT CARDS -->
   <div class="stat-cards-row">
     <div class="stat-card">
-      <small>Gross Revenue</small>
-      <h3>₹{{revenueMetrics.total | number}}</h3>
-      <span class="trend up">↑ 24% Overall</span>
+      <small>Total Live Revenue</small>
+      <h3>₹{{ revenueMetrics.total | number }}</h3>
+      <span class="trend up">{{ revenueMetrics.totalBookingsCount }} Confirmed Booking(s)</span>
     </div>
     <div class="stat-card">
-      <small>Monthly Revenue</small>
-      <h3>₹{{revenueMetrics.monthlyTotal | number}}</h3>
-      <span class="trend up">↑ 14.2% Growth</span>
+      <small>This Month’s Revenue</small>
+      <h3>₹{{ revenueMetrics.monthlyTotal | number }}</h3>
+      <span class="trend up">{{ revenueMetrics.totalTravelers }} Total Traveler(s)</span>
     </div>
     <div class="stat-card">
-      <small>Avg. Transaction Value(per Dest)</small>
-      <h3>₹{{revenueMetrics.avgBookingValue | number}}</h3>
-      <span class="trend">Target: ₹15k</span>
+      <small>Avg. Booking Value</small>
+      <h3>₹{{ revenueMetrics.avgBookingValue | number }}</h3>
+      <span class="trend">Real-Time Average</span>
     </div>
   </div>
 
+  <!-- LIVE MONTHLY PERFORMANCE -->
   <div class="card revenue-card">
-    <h3 class="section-label">📅 Financial Performance (Last 6 Months)</h3>
+    <h3 class="section-label">📅 Real-Time Monthly Revenue (Last 6 Months)</h3>
     <div class="monthly-bars-container">
       <div class="month-item" *ngFor="let m of revenueMetrics.monthlySummary">
         <div class="bar-wrapper-rev">
-          <div class="bar-fill-rev" [style.height]="(m.amt / 500000) * 100 + '%'">
-            <span class="bar-value">₹{{m.amt / 1000}}k</span>
+          <div class="bar-fill-rev" [style.height]="(m.amt / maxMonthlyRevenue) * 100 + '%'">
+            <span class="bar-value">₹{{ m.amt >= 1000 ? (m.amt / 1000 | number:'1.0-1') + 'k' : m.amt }}</span>
           </div>
         </div>
-        <span class="month-label">{{m.month}}</span>
+        <span class="month-label">{{ m.month }}</span>
       </div>
     </div>
   </div>
 
+  <!-- LIVE DESTINATION REVENUE BREAKDOWN -->
   <div class="card table-card">
     <h3 class="section-label">📍 Destination Revenue Breakdown</h3>
-    <table class="revenue-table">
+    <p *ngIf="revenueMetrics.destinations.length === 0" class="admin-empty-note">
+      No bookings recorded yet. When travelers complete bookings, each destination’s bookings, market share, and generated revenue will appear here in real time.
+    </p>
+    <table class="revenue-table" *ngIf="revenueMetrics.destinations.length > 0">
       <thead>
         <tr>
           <th>Destination</th>
           <th>Bookings</th>
-          <th>Market Share</th>
+          <th>Revenue Share</th>
           <th>Total Generated</th>
         </tr>
       </thead>
       <tbody>
         <tr *ngFor="let dest of revenueMetrics.destinations">
-          <td><strong>{{dest.name}}</strong></td>
-          <td>{{dest.bookings}}</td>
+          <td><strong>{{ dest.name }}</strong></td>
+          <td>{{ dest.bookings }}</td>
           <td>
             <div class="mini-progress">
-              <div class="mini-fill" [style.width]="(dest.revenue / revenueMetrics.total * 100) + '%'" [style.background]="dest.color"></div>
+              <div class="mini-fill"
+                   [style.width]="(revenueMetrics.total ? (dest.revenue / revenueMetrics.total) * 100 : 0) + '%'"
+                   [style.background]="dest.color"></div>
             </div>
           </td>
-          <td class="money-cell">₹{{dest.revenue | number}}</td>
+          <td class="money-cell">₹{{ dest.revenue | number }}</td>
         </tr>
       </tbody>
     </table>
@@ -72,83 +80,110 @@
 
   <div class="full-dashboard">
     <div class="dashboard-header">
-      <h2 class="main-heading">📈 Market Intelligence & Demand Analytics</h2>
-      <p class="sub-heading">Strategic data for inventory and pricing decisions.</p>
+      <h2 class="main-heading">📈 Live Booking Intelligence</h2>
+      <p class="sub-heading">Calculated directly from active reservations in your database.</p>
     </div>
 
-    <div class="insight-banner urgent" *ngIf="smartRecommendation.title">
+    <div class="insight-banner urgent">
       <div class="banner-content">
-        <div class="banner-icon-circle">🚨</div>
+        <div class="banner-icon-circle">{{ liveBookings.length > 0 ? '📊' : '✨' }}</div>
         <div class="banner-text">
-          <h4>ADMIN ALERT: {{ smartRecommendation.title }}</h4>
+          <h4>{{ smartRecommendation.title }}</h4>
           <p>{{ smartRecommendation.desc }}</p>
         </div>
       </div>
-      <button class="banner-btn">{{ smartRecommendation.action }}</button>
+      <button type="button" class="banner-btn" (click)="loadLiveBookings()">
+        {{ smartRecommendation.action }}
+      </button>
     </div>
 
-    <div class="module-section">
-        <div class="section-title">
-            <span class="num-badge">01</span>
-            <div class="title-group">
-                <h3 class="title-text">Destination Demand Yield</h3>
-                <p class="title-tag">Tracking the steady climb in booking velocity over the last 5 months.</p>
-            </div>
-        </div>
-
-        <div class="full-grid-spark">
-            <div class="spark-card-large" *ngFor="let item of popInsights">
-                <div class="card-meta">
-                    <strong class="place-name">{{item.name}}</strong>
-                    <span class="growth-pill" [style.background]="item.color">
-                        {{item.growth}}
-                    </span>
-                </div>
-
-                <div class="graph-container">
-                    <div class="bar-wrapper-spark" *ngFor="let val of item.trend">
-                        <div class="bar-spark" [style.height]="val + '%'" [style.background]="item.color">
-                            <div class="bar-info">
-                              <span class="label-text">DEMAND</span>
-                              <span class="label-value">{{val}}%</span>
-                            </div>
-                          </div>
-                    </div>
-                </div>
-
-                <p class="graph-label">
-                    <strong>Strategic Note:</strong> {{item.desc}}
-                </p>
-            </div>
-        </div>
-    </div>
-    <div class="module-section">
+    <!-- TRAVEL MODE BREAKDOWN -->
+    <div class="module-section" *ngIf="modeBreakdown.length > 0">
       <div class="section-title">
-         <span class="num-badge secondary">02</span>
-         <h3 class="title-text">Real-Time Inventory Status</h3>
+        <span class="num-badge">01</span>
+        <h3 class="title-text">Bookings by Travel Mode</h3>
       </div>
       <div class="full-grid-status">
-        <div class="status-box-premium" *ngFor="let s of bookingStatus">
+        <div class="status-box-premium" *ngFor="let m of modeBreakdown">
           <div class="status-header">
-            <span class="status-icon-bg">{{s.icon}}</span>
+            <span class="status-icon-bg">{{ m.icon }}</span>
             <div class="status-text">
-              <h4 class="location-title">{{s.place}}</h4>
-              <span class="badge-type">{{s.type}}</span>
+              <h4 class="location-title">{{ m.mode }}</h4>
+              <span class="badge-type">₹{{ m.revenue | number }}</span>
             </div>
-            <span class="status-dot" [style.background]="s.current >= 85 ? '#ff4b2b' : '#00ff88'"></span>
           </div>
           <div class="inventory-meter">
             <div class="meter-labels">
-              <span>Current Load Factor</span>
-              <strong [style.color]="s.current >= 85 ? '#ff4b2b' : '#00d4ff'">{{s.current}}%</strong>
+              <span>Share of Bookings</span>
+              <strong>{{ m.pct }}%</strong>
             </div>
             <div class="meter-bar">
-              <div class="meter-fill" [style.width]="s.current + '%'"
-                   [style.background]="s.current >= 85 ? 'linear-gradient(90deg, #ff416c, #ff4b2b)' : 'linear-gradient(90deg, #00d4ff, #00ff88)'">
-              </div>
+              <div class="meter-fill" [style.width]="m.pct + '%'"
+                   style="background: linear-gradient(90deg, #00d4ff, #00ff88);"></div>
             </div>
-            <p class="slots-text"><strong>{{s.current}}</strong> units booked of <strong>{{s.total}}</strong> capacity.</p>
+            <p class="slots-text"><strong>{{ m.count }}</strong> booking(s) recorded.</p>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LIVE RESERVATIONS TABLE -->
+    <div class="card table-card live-bookings-card">
+      <div class="live-table-head">
+        <h3 class="section-label" style="margin-bottom: 0;">🎫 Live Reservations ({{ liveBookings.length }})</h3>
+        <button type="button" class="refresh-admin-btn" (click)="loadLiveBookings()">↻ Sync</button>
+      </div>
+      <p *ngIf="isLoadingBookings" class="admin-loading-text">Loading reservations...</p>
+      <p *ngIf="!isLoadingBookings && liveBookings.length === 0" class="admin-empty-note">
+        No live reservations yet. Create a booking from the Book Tour page to see it appear here instantly!
+      </p>
+      <table class="revenue-table" *ngIf="!isLoadingBookings && liveBookings.length > 0">
+        <thead>
+          <tr>
+            <th>Booking ID</th>
+            <th>Destination</th>
+            <th>Traveler</th>
+            <th>Fare</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let b of liveBookings">
+            <td><strong>{{ b.bookingId }}</strong></td>
+            <td>{{ b.destination }} ({{ b.travelMode }})</td>
+            <td>{{ b.contactName }}</td>
+            <td class="money-cell">₹{{ b.price | number }}</td>
+            <td>
+              <button type="button" class="admin-del-btn" (click)="deleteBooking(b)">Remove</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- CUSTOMER CONTACT INQUIRIES INBOX -->
+    <div class="card table-card live-bookings-card">
+      <div class="live-table-head">
+        <h3 class="section-label" style="margin-bottom: 0;">📩 Customer Contact Inquiries ({{ contactMessages.length }})</h3>
+        <button type="button" class="refresh-admin-btn" (click)="loadContactMessages()">↻ Refresh Inbox</button>
+      </div>
+      <p *ngIf="contactMessages.length === 0" class="admin-empty-note">
+        No customer inquiries yet. Messages sent from the Contact Us page will appear here in real time.
+      </p>
+      <div class="msg-cards-list" *ngIf="contactMessages.length > 0">
+        <div class="msg-inbox-item" *ngFor="let msg of contactMessages">
+          <div class="msg-inbox-top">
+            <div>
+              <strong>{{ msg.name }}</strong>
+              <span class="msg-topic-pill">{{ msg.topic }}</span>
+              <small class="msg-email">• {{ msg.email }}</small>
+            </div>
+            <div class="msg-actions">
+              <a [href]="'mailto:' + msg.email + '?subject=Re: YatraVerse ' + msg.topic" class="reply-link">Reply ✉️</a>
+              <button type="button" class="admin-del-btn" (click)="deleteMessage(msg)">Remove</button>
+            </div>
+          </div>
+          <p class="msg-body">{{ msg.message }}</p>
         </div>
       </div>
     </div>

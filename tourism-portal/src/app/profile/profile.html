@@ -1,14 +1,16 @@
 <div class="page-wrapper">
-  <div class="content-card" 
-     [style.max-width]="showAnalytics ? '100%' : '800px'" 
+  <div class="content-card"
+     [style.max-width]="showAnalytics ? '100%' : '820px'"
      [style.width]="showAnalytics ? '98%' : '90%'"
      [style.margin]="'0 auto'">
-   
+
     <button class="top-back-btn" (click)="goHome()">← Back to Home</button>
+
+    <div class="profile-save-banner" *ngIf="saveSuccessMsg">{{ saveSuccessMsg }}</div>
 
     <div class="profile-header" *ngIf="authService.currentUser">
       <div class="avatar-large" [style.background]="authService.currentUser.role === 'admin' ? '#ff4b2b' : '#00d4ff'">
-        {{ authService.currentUser.name.charAt(0) | uppercase }}
+        {{ (authService.currentUser.name || 'U').charAt(0) | uppercase }}
       </div>
       <div class="user-info">
         <h2>
@@ -18,6 +20,21 @@
         <p>{{ authService.currentUser.email }}</p>
       </div>
       <button class="edit-btn" (click)="toggleEdit()" *ngIf="!isEditing">✏️ Edit Profile</button>
+    </div>
+
+    <div class="profile-stats-row" *ngIf="!isEditing">
+      <a class="p-stat-card" routerLink="/my-bookings">
+        <strong>{{ authService.myBookings.length }}</strong>
+        <span>Bookings</span>
+      </a>
+      <a class="p-stat-card" routerLink="/wishlist">
+        <strong>{{ authService.myWishlist.length }}</strong>
+        <span>Wishlist</span>
+      </a>
+      <a class="p-stat-card" [routerLink]="authService.currentUser.role === 'admin' ? '/admin-dashboard' : '/destinations'">
+        <strong>{{ authService.currentUser.role === 'admin' ? 'Admin' : 'Explore' }}</strong>
+        <span>{{ authService.currentUser.role === 'admin' ? 'Command Center' : 'Find Trips' }}</span>
+      </a>
     </div>
 
     <div class="profile-details" *ngIf="!isEditing && authService.currentUser">
@@ -34,7 +51,7 @@
         <strong style="color: #28a745;">Active ✅</strong>
       </div>
 
-      <button class="analytics-btn" (click)="showAnalytics = !showAnalytics" 
+      <button class="analytics-btn" (click)="showAnalytics = !showAnalytics"
               [style.background]="authService.currentUser.role === 'admin' ? '#1a202c' : '#007bff'">
         <ng-container *ngIf="authService.currentUser.role === 'admin'">
           {{ showAnalytics ? '📂 Hide Revenue Center' : '📈 Open Business Dashboard' }}
@@ -45,10 +62,10 @@
       </button>
     </div>
 
-    <form class="edit-form" *ngIf="isEditing" (ngSubmit)="saveProfile()">
+    <form #profileForm="ngForm" class="edit-form" *ngIf="isEditing" (ngSubmit)="saveProfile()">
       <div class="input-group">
         <label>Full Name</label>
-        <input type="text" name="name" [(ngModel)]="editName" required>
+        <input type="text" name="name" [(ngModel)]="editName" required minlength="2">
       </div>
       <div class="input-group">
         <label>Email Address</label>
@@ -63,14 +80,14 @@
         <input type="text" name="city" [(ngModel)]="editCity" required>
       </div>
       <div class="form-actions">
-        <button type="submit" class="save-btn">Save Changes</button>
+        <button type="submit" class="save-btn" [disabled]="profileForm.invalid">Save Changes</button>
         <button type="button" class="cancel-btn" (click)="toggleEdit()">Cancel</button>
       </div>
     </form>
 
     <div class="analytics-wrapper" *ngIf="showAnalytics && !isEditing">
       <hr class="dash-divider">
-      
+
       <ng-container *ngIf="authService.currentUser.role === 'admin'">
         <app-admin-dashboard></app-admin-dashboard>
       </ng-container>

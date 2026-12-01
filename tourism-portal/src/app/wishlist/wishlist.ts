@@ -11,7 +11,6 @@ import { AuthService } from '../auth.service';
   styleUrl: './wishlist.css'
 })
 export class WishlistComponent {
-  
   constructor(public authService: AuthService, private router: Router) {}
 
   goBack() {
@@ -20,6 +19,10 @@ export class WishlistComponent {
 
   removeFromWishlist(item: any) {
     this.authService.toggleWishlist(item);
+  }
+
+  clearAll() {
+    this.authService.clearWishlist();
   }
 
   bookNow(item: any) {

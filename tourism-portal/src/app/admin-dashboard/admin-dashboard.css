@@ -3,7 +3,7 @@
    ========================================= */
 .admin-wrapper {
   width: 100%;
-  padding: 40px;
+  padding: 115px 40px 50px;
   background-color: #f8fafc;
   font-family: 'Inter', -apple-system, sans-serif;
   box-sizing: border-box;
@@ -471,7 +471,7 @@
 /* --- Tablets (Max 768px) --- */
 @media (max-width: 768px) {
   .admin-wrapper {
-    padding: 20px;
+    padding: 95px 18px 30px;
   }
 
   .admin-header {
@@ -581,4 +581,113 @@
   border-radius: 24px;
   border: 1px solid #e2e8f0;
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+}
+
+.live-bookings-card {
+  margin-top: 30px;
+}
+
+.live-table-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.refresh-admin-btn {
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  color: #1e293b;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-loading-text,
+.admin-empty-note {
+  color: #64748b;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.admin-del-btn {
+  background: #fee2e2;
+  color: #dc2626;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-del-btn:hover {
+  background: #fecaca;
+}
+
+:host-context(.analytics-wrapper) .admin-wrapper {
+  padding: 24px;
+  min-height: auto;
+  border-radius: 18px;
+}
+
+.msg-cards-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.msg-inbox-item {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 16px 18px;
+}
+
+.msg-inbox-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.msg-topic-pill {
+  display: inline-block;
+  margin: 0 8px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #e0f2fe;
+  color: #0369a1;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.msg-email {
+  color: #64748b;
+  font-size: 0.85rem;
+}
+
+.msg-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.reply-link {
+  text-decoration: none;
+  background: #0f172a;
+  color: #fff;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.msg-body {
+  margin: 0;
+  color: #334155;
+  line-height: 1.5;
+  font-size: 0.94rem;
 }

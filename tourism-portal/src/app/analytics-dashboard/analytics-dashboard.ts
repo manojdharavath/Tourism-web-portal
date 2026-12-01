@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
 import { AuthService } from '../auth.service';
 
 @Component({
@@ -15,6 +16,7 @@ export class AnalyticsDashboard implements OnInit {
 
   // Smart Insight State
   smartRecommendation = { title: '', desc: '', type: '', action: '' };
+  recommendedDestination = 'Manali';
 
   popInsights = [
     { name: 'Goa', growth: '+12%', trend: [30, 45, 60, 85, 95], color: '#00ff88', desc: 'Peak Season Demand' },
@@ -29,22 +31,20 @@ export class AnalyticsDashboard implements OnInit {
     { place: 'Varanasi', status: 'Sold Out', current: 100, total: 100, icon: '🛕', type: 'Cultural' }
   ];
 
-  constructor(public authService: AuthService) {}
+  constructor(public authService: AuthService, private router: Router) {}
 
   ngOnInit() {
     this.isAdmin = this.authService.currentUser?.role === 'admin';
-    this.generateInsights(); // Run brain logic
-    setTimeout(() => this.isVisible = true, 300);
+    this.generateInsights();
+    setTimeout(() => (this.isVisible = true), 300);
   }
 
   generateInsights() {
-    // Finds the destination with the highest trend value
     const topSpot = [...this.popInsights].sort((a, b) => b.trend[4] - a.trend[4])[0];
-    
-    // Checks if any location is critically low on slots
     const urgentSpot = this.bookingStatus.find(s => s.current >= 85 && s.current < 100);
 
     if (urgentSpot) {
+      this.recommendedDestination = urgentSpot.place;
       this.smartRecommendation = {
         title: `Priority Alert: ${urgentSpot.place} is nearly Full!`,
         desc: `Occupancy reached ${urgentSpot.current}%. Secure one of the last ${urgentSpot.total - urgentSpot.current} slots before they vanish.`,
@@ -52,12 +52,21 @@ export class AnalyticsDashboard implements OnInit {
         action: 'Book Now'
       };
     } else {
+      this.recommendedDestination = topSpot.name;
       this.smartRecommendation = {
         title: `Traveler's Choice: ${topSpot.name} is Trending!`,
         desc: `With a ${topSpot.growth} growth rate, travelers are flocking to ${topSpot.name} for the ${topSpot.desc}.`,
         type: 'trending',
         action: 'Explore Now'
       };
+    }
+  }
+
+  onRecommendationAction() {
+    if (this.smartRecommendation.type === 'urgent') {
+      this.router.navigate(['/booking'], { queryParams: { destination: this.recommendedDestination } });
+    } else {
+      this.router.navigate(['/destinations'], { queryParams: { search: this.recommendedDestination } });
     }
   }
 }

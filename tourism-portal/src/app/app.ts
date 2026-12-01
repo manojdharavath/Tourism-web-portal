@@ -1,6 +1,6 @@
-import { Component, HostListener, OnInit } from '@angular/core';
-import { RouterModule, Router } from '@angular/router'; 
-import { CommonModule } from '@angular/common'; 
+import { Component, ElementRef, HostListener, OnInit } from '@angular/core';
+import { RouterModule, Router } from '@angular/router';
+import { CommonModule } from '@angular/common';
 import { AuthService } from './auth.service';
 
 @Component({
@@ -11,42 +11,75 @@ import { AuthService } from './auth.service';
   styleUrl: './app.css',
 })
 export class AppComponent implements OnInit {
-
   isScrolled = false;
   hideNavbar = false;
   menuOpen = false;
-  showIntro = true; 
+  dropdownOpen = false;
+  showIntro = true;
 
-  private lastScroll = 0;
-
-  constructor(public authService: AuthService, private router: Router) {}
+  constructor(
+    public authService: AuthService,
+    private router: Router,
+    private elementRef: ElementRef
+  ) {}
 
   ngOnInit() {
-    setTimeout(() => {
+    const alreadySeen = sessionStorage.getItem('yatraverse_intro_seen');
+    if (alreadySeen) {
       this.showIntro = false;
-    }, 1500);  
+      return;
+    }
+    setTimeout(() => {
+      this.skipIntro();
+    }, 1400);
+  }
+
+  skipIntro() {
+    this.showIntro = false;
+    sessionStorage.setItem('yatraverse_intro_seen', '1');
   }
 
   @HostListener('window:scroll')
   onScroll() {
     const currentScroll = window.scrollY;
-
     this.isScrolled = currentScroll > 60;
+    this.hideNavbar = false;
+  }
 
-    this.hideNavbar =
-      currentScroll > this.lastScroll &&
-      currentScroll > 120 &&
-      !this.menuOpen;
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent) {
+    if (!this.elementRef.nativeElement.contains(event.target)) {
+      this.dropdownOpen = false;
+    } else {
+      const target = event.target as HTMLElement;
+      if (!target.closest('.profile-dropdown')) {
+        this.dropdownOpen = false;
+      }
+    }
+  }
 
-    this.lastScroll = currentScroll;
+  @HostListener('window:keydown.escape')
+  onEscape() {
+    this.closeMenu();
   }
 
   toggleMenu() {
     this.menuOpen = !this.menuOpen;
+    this.dropdownOpen = false;
+  }
+
+  toggleDropdown(event: Event) {
+    event.stopPropagation();
+    this.dropdownOpen = !this.dropdownOpen;
   }
 
   closeMenu() {
     this.menuOpen = false;
+    this.dropdownOpen = false;
+  }
+
+  toggleTheme() {
+    this.authService.toggleTheme();
   }
 
   logout() {

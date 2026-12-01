@@ -15,7 +15,7 @@
         <p>{{ smartRecommendation.desc }}</p>
       </div>
     </div>
-    <button class="banner-btn">{{ smartRecommendation.action }}</button>
+    <button type="button" class="banner-btn" (click)="onRecommendationAction()">{{ smartRecommendation.action }}</button>
   </div>
 
   <div class="module-section">

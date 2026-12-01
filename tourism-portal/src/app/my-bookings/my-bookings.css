@@ -20,7 +20,108 @@
   box-shadow: 0 20px 50px rgba(0,0,0,0.3); height: fit-content;
 }
 
-.content-card h2 { margin-bottom: 30px; color: #333; border-bottom: 2px solid #eee; padding-bottom: 15px; }
+.content-card h2 { margin-bottom: 0; color: #333; }
+.bookings-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid #eee;
+  padding-bottom: 15px;
+  margin-bottom: 20px;
+  gap: 12px;
+}
+.refresh-btn {
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  color: #334155;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.status-banner {
+  background: #ecfdf5;
+  color: #065f46;
+  border: 1px solid #a7f3d0;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-weight: 600;
+  margin-bottom: 18px;
+}
+.bookings-filters {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.booking-search-input {
+  flex: 1;
+  min-width: 200px;
+  padding: 11px 16px;
+  border-radius: 12px;
+  border: 1px solid #cbd5e1;
+  font-size: 0.95rem;
+}
+.mode-select {
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1px solid #cbd5e1;
+  font-weight: 600;
+  background: #fff;
+}
+.loading-state { text-align: center; padding: 30px; color: #64748b; font-weight: 600; }
+.mode-tag { color: #64748b; font-weight: 600; font-size: 0.85rem; }
+.booking-actions { display: flex; gap: 10px; margin-top: 15px; flex-wrap: wrap; }
+.view-btn { margin-top: 0; }
+.cancel-ticket-btn {
+  background: #fee2e2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+  padding: 8px 18px;
+  border-radius: 20px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.cancel-ticket-btn:hover { background: #fecaca; }
+
+.confirm-modal {
+  background: #fff;
+  padding: 28px;
+  border-radius: 18px;
+  max-width: 400px;
+  width: 90%;
+  text-align: center;
+  color: #1e293b;
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.35);
+}
+.confirm-modal h3 { margin: 0 0 10px; }
+.confirm-modal p { color: #475569; margin-bottom: 22px; line-height: 1.5; }
+.confirm-actions { display: flex; gap: 12px; justify-content: center; }
+.keep-btn {
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  font-weight: 700;
+  cursor: pointer;
+}
+.confirm-cancel-btn {
+  padding: 10px 22px;
+  border-radius: 999px;
+  border: none;
+  background: #ef4444;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+.promo-applied-note {
+  background: #ecfdf5;
+  color: #065f46;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 0.88rem;
+}
 
 .empty-state { text-align: center; padding: 40px 20px; }
 .empty-icon { font-size: 5rem; margin-bottom: 15px; }

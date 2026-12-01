@@ -1,46 +1,102 @@
 <div class="page-wrapper">
   <div class="content-card">
-    
+
     <button class="top-back-btn" (click)="goHome()">← Back to Home</button>
 
-    <h2>My Bookings 🎟️</h2>
+    <div class="bookings-title-row">
+      <h2>My Bookings 🎟️</h2>
+      <button type="button" class="refresh-btn" (click)="refreshBookings()" [disabled]="isLoading">
+        {{ isLoading ? 'Syncing...' : '↻ Refresh' }}
+      </button>
+    </div>
 
-    <div class="empty-state" *ngIf="authService.myBookings.length === 0">
+    <div class="status-banner" *ngIf="statusBanner">{{ statusBanner }}</div>
+
+    <!-- FILTER BAR -->
+    <div class="bookings-filters" *ngIf="authService.myBookings.length > 0">
+      <input
+        type="text"
+        [(ngModel)]="searchQuery"
+        placeholder="Search by destination, provider, or Booking ID..."
+        class="booking-search-input"
+      />
+      <select [(ngModel)]="modeFilter" class="mode-select" aria-label="Filter by travel mode">
+        <option value="All">All Modes</option>
+        <option value="Flight">Flights</option>
+        <option value="Train">Trains</option>
+        <option value="Bus">Buses</option>
+        <option value="Hotel">Hotels</option>
+        <option value="Package">Packages</option>
+      </select>
+    </div>
+
+    <div class="loading-state" *ngIf="isLoading && authService.myBookings.length === 0">
+      <p>Loading your tickets...</p>
+    </div>
+
+    <div class="empty-state" *ngIf="!isLoading && authService.myBookings.length === 0">
       <div class="empty-icon">🎒</div>
       <h3>No bookings yet!</h3>
       <p>Make your first booking here. It's time to explore!</p>
       <button class="primary-btn mt-3" routerLink="/destinations">Explore Destinations 🚀</button>
     </div>
 
-    <div class="bookings-list" *ngIf="authService.myBookings.length > 0">
-      <div class="booking-item" *ngFor="let trip of authService.myBookings">
+    <div class="empty-state" *ngIf="!isLoading && authService.myBookings.length > 0 && filteredBookings.length === 0">
+      <h3>No matching tickets</h3>
+      <p>Try clearing your search or travel mode filter.</p>
+    </div>
+
+    <div class="bookings-list" *ngIf="filteredBookings.length > 0">
+      <div class="booking-item" *ngFor="let trip of filteredBookings">
         <div class="booking-header">
-          <h3>{{ trip.destination }}</h3>
+          <div>
+            <h3>{{ trip.destination }}</h3>
+            <small class="mode-tag">{{ trip.travelMode }} • {{ trip.provider }}</small>
+          </div>
           <span class="status">Confirmed ✅</span>
         </div>
         <div class="booking-details">
-          <p><strong>Date:</strong> {{ trip.date }}</p>
+          <p><strong>Date:</strong> {{ trip.date }} <span *ngIf="trip.time">• {{ trip.time }}</span></p>
           <p><strong>Booking ID:</strong> {{ trip.bookingId }}</p>
+          <p><strong>Total Paid:</strong> ₹{{ trip.price | number }} ({{ trip.passengersCount || 1 }} traveler{{ (trip.passengersCount || 1) > 1 ? 's' : '' }})</p>
         </div>
-        <button class="view-btn" (click)="viewTicket(trip)">View Ticket</button>
+        <div class="booking-actions">
+          <button type="button" class="view-btn" (click)="viewTicket(trip)">🎫 View Ticket</button>
+          <button type="button" class="cancel-ticket-btn" (click)="requestCancel(trip)">Cancel Trip</button>
+        </div>
       </div>
     </div>
 
   </div>
 </div>
 
-<div class="ticket-modal-overlay" *ngIf="selectedTicket">
-  <div class="ticket-modal">
+<!-- CANCEL CONFIRMATION MODAL -->
+<div class="ticket-modal-overlay" *ngIf="confirmCancelTicket" (click)="dismissCancel()">
+  <div class="confirm-modal" (click)="$event.stopPropagation()">
+    <h3>Cancel Booking?</h3>
+    <p>Are you sure you want to cancel <strong>{{ confirmCancelTicket.destination }}</strong> ({{ confirmCancelTicket.bookingId }})?</p>
+    <div class="confirm-actions">
+      <button type="button" class="keep-btn" (click)="dismissCancel()">Keep Trip</button>
+      <button type="button" class="confirm-cancel-btn" (click)="confirmCancel()">Yes, Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- E-TICKET MODAL -->
+<div class="ticket-modal-overlay" *ngIf="selectedTicket" (click)="closeTicket()">
+  <div class="ticket-modal" (click)="$event.stopPropagation()">
     <div class="ticket-header">
       <h3>
         <span *ngIf="selectedTicket.travelMode === 'Flight'">✈️</span>
         <span *ngIf="selectedTicket.travelMode === 'Train'">🚆</span>
         <span *ngIf="selectedTicket.travelMode === 'Bus'">🚌</span>
+        <span *ngIf="selectedTicket.travelMode === 'Hotel'">🏨</span>
+        <span *ngIf="selectedTicket.travelMode === 'Package'">🎒</span>
         {{ selectedTicket.provider }}
       </h3>
       <button class="close-btn" (click)="closeTicket()">&times;</button>
     </div>
-    
+
     <div class="ticket-body">
       <div class="route-info">
         <div class="city">
@@ -61,7 +117,7 @@
       </div>
 
       <div class="passenger-section">
-        <h4>Passenger Details</h4>
+        <h4>Passenger Details ({{ selectedTicket.travelClass || selectedTicket.travelMode }})</h4>
         <table class="passenger-table">
           <tr *ngFor="let p of selectedTicket.passengerDetails">
             <td>{{ p.name }}</td>
@@ -71,9 +127,13 @@
         </table>
       </div>
 
+      <div class="promo-applied-note" *ngIf="selectedTicket.promoCode">
+        🏷️ Promo <strong>{{ selectedTicket.promoCode }}</strong> applied (−₹{{ selectedTicket.discount | number }})
+      </div>
+
       <div class="ticket-row total-row">
         <span>Total Paid:</span>
-        <h2>₹{{ selectedTicket.price }}</h2>
+        <h2>₹{{ selectedTicket.price | number }}</h2>
       </div>
     </div>
 

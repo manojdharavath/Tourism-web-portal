@@ -1,94 +1,119 @@
 <div class="booking-wrapper">
 
   <h2 class="page-title">Book Your Journey</h2>
-    
+
+  <!-- STEP PROGRESS INDICATOR -->
+  <div class="stepper">
+    <div class="step-item" [class.active]="step >= 1" [class.done]="step > 1">
+      <span class="step-num">1</span>
+      <span class="step-label">Mode</span>
+    </div>
+    <div class="step-line" [class.active]="step > 1"></div>
+    <div class="step-item" [class.active]="step >= 2" [class.done]="step > 2">
+      <span class="step-num">2</span>
+      <span class="step-label">Details</span>
+    </div>
+    <div class="step-line" [class.active]="step > 2"></div>
+    <div class="step-item" [class.active]="step >= 3" [class.done]="step > 3">
+      <span class="step-num">3</span>
+      <span class="step-label">Options</span>
+    </div>
+    <div class="step-line" [class.active]="step > 3"></div>
+    <div class="step-item" [class.active]="step >= 4">
+      <span class="step-num">4</span>
+      <span class="step-label">Confirm</span>
+    </div>
+  </div>
+
   <div class="from-destination-msg" *ngIf="cameFromDestination && step === 1">
     📍 You selected <strong>{{ toDestination }}</strong>.
-    Please choose a travel type to continue.
+    Choose a travel mode below to plan your trip!
   </div>
 
+  <!-- STEP 1: TRAVEL MODE -->
   <div class="travel-types" *ngIf="step === 1">
-    <div class="type-card" (click)="selectMode('Flight')">✈ Flights</div>
-    <div class="type-card" (click)="selectMode('Train')">🚆 Trains</div>
-    <div class="type-card" (click)="selectMode('Bus')">🚌 Buses</div>
-    <div class="type-card" (click)="selectMode('Hotel')">🏨 Hotels</div>
-    <div class="type-card" (click)="selectMode('Package')">🎒 Tour Packages</div>
+    <button type="button" class="type-card" (click)="selectMode('Flight')">✈ Flights</button>
+    <button type="button" class="type-card" (click)="selectMode('Train')">🚆 Trains</button>
+    <button type="button" class="type-card" (click)="selectMode('Bus')">🚌 Buses</button>
+    <button type="button" class="type-card" (click)="selectMode('Hotel')">🏨 Hotels</button>
+    <button type="button" class="type-card" (click)="selectMode('Package')">🎒 Tour Packages</button>
   </div>
 
-    <div class="analytics-row" *ngIf="step === 1">
-      <div class="glass-card">
-        <h3>94%</h3>
-        <p>Happy Travelers</p>
-        <span class="badge">Verified</span>
-      </div>
-      <div class="glass-card">
-        <h3>28+</h3>
-        <p>States Mapped</p>
-        <span class="badge">Live Data</span>
-      </div>
-      <div class="glass-card">
-        <h3>4.9/5</h3>
-        <p>User Rating</p>
-        <span class="badge">Top Rated</span>
-      </div>
+  <div class="analytics-row" *ngIf="step === 1">
+    <div class="glass-card">
+      <h3>94%</h3>
+      <p>Happy Travelers</p>
+      <span class="badge">Verified</span>
     </div>
+    <div class="glass-card">
+      <h3>28+</h3>
+      <p>States Mapped</p>
+      <span class="badge">Live Data</span>
+    </div>
+    <div class="glass-card">
+      <h3>4.9/5</h3>
+      <p>User Rating</p>
+      <span class="badge">Top Rated</span>
+    </div>
+  </div>
 
-    <div class="dashboard-container" #statsSection *ngIf="step === 1">
-      <div class="dashboard-grid">
-        <div class="col-left">
-          <h4 class="box-title"><span class="live-dot"></span> Real-Time Metrics</h4>
-          <div class="progress-item">
-            <div class="label-row"><span>Destination Mapping</span> <span>100%</span></div>
-            <div class="progress-track"><div class="progress-fill green-glow" [style.width]="isVisible ? '100%' : '0%'"></div></div>
-          </div>
-          <div class="progress-item">
-            <div class="label-row"><span>User Interest Index</span> <span>78%</span></div>
-            <div class="progress-track"><div class="progress-fill blue-glow" [style.width]="isVisible ? '78%' : '0%'"></div></div>
-          </div>
-          <div class="progress-item">
-            <div class="label-row"><span>Active Bookings</span> <span>45%</span></div>
-            <div class="progress-track"><div class="progress-fill orange-glow" [style.width]="isVisible ? '45%' : '0%'"></div></div>
-          </div>
+  <div class="dashboard-container" #statsSection *ngIf="step === 1">
+    <div class="dashboard-grid">
+      <div class="col-left">
+        <h4 class="box-title"><span class="live-dot"></span> Real-Time Metrics</h4>
+        <div class="progress-item">
+          <div class="label-row"><span>Destination Mapping</span> <span>100%</span></div>
+          <div class="progress-track"><div class="progress-fill green-glow" [style.width]="isVisible ? '100%' : '0%'"></div></div>
         </div>
-
-        <div class="col-right">
-          <div class="trending-box">
-            <h5>🔥 Trending Now</h5>
-            <div class="trend-item"><span>Leh-Ladakh</span> <small class="up-text">+12%</small></div>
-            <div class="trend-item"><span>Varanasi</span> <small class="view-text">Popular</small></div>
-            <div class="trend-item"><span>Goa</span> <small class="tag-text">Weekends</small></div>
-          </div>
-          <div class="kpi-mini-grid">
-            <div class="kpi-mini">🌍 <span>28 States</span></div>
-            <div class="kpi-mini">📸 <span>5k+ Media</span></div>
-          </div>
+        <div class="progress-item">
+          <div class="label-row"><span>User Interest Index</span> <span>78%</span></div>
+          <div class="progress-track"><div class="progress-fill blue-glow" [style.width]="isVisible ? '78%' : '0%'"></div></div>
+        </div>
+        <div class="progress-item">
+          <div class="label-row"><span>Active Bookings</span> <span>45%</span></div>
+          <div class="progress-track"><div class="progress-fill orange-glow" [style.width]="isVisible ? '45%' : '0%'"></div></div>
         </div>
       </div>
 
-      <div class="activity-ticker">
-        <div class="ticker-content">
-          <span>⚡ JUST BOOKED: Rahul from Mumbai to Manali!</span>
-          <span>📍 NEW: Spiti Valley packages now live.</span>
-          <span>🔥 TRENDING: 400+ users searching for Kerala.</span>
-          <span>🌟 UPDATE: 12 new heritage sites added to Hampi.</span>
+      <div class="col-right">
+        <div class="trending-box">
+          <h5>🔥 Trending Now</h5>
+          <div class="trend-item"><span>Leh–Ladakh</span> <small class="up-text">+12%</small></div>
+          <div class="trend-item"><span>Varanasi</span> <small class="view-text">Popular</small></div>
+          <div class="trend-item"><span>Goa</span> <small class="tag-text">Weekends</small></div>
+        </div>
+        <div class="kpi-mini-grid">
+          <div class="kpi-mini">🌍 <span>28 States</span></div>
+          <div class="kpi-mini">📸 <span>45+ Places</span></div>
         </div>
       </div>
     </div>
 
+    <div class="activity-ticker">
+      <div class="ticker-content">
+        <span>⚡ JUST BOOKED: Rahul from Mumbai to Manali!</span>
+        <span>📍 NEW: Jaisalmer, Coorg, Shillong & Hampi packages now live.</span>
+        <span>🔥 TRENDING: 400+ users searching for Kerala.</span>
+        <span>🎉 PROMO: Use MYFIRSTTRAVEL for Flat 10% OFF!</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2: SEARCH FORM -->
   <form #searchForm="ngForm" class="booking-form" *ngIf="step === 2" (ngSubmit)="searchOptions()">
 
-    <button type="button" class="back-btn" (click)="backToModes()">← Change Travel Type</button>
+    <button type="button" class="back-btn" (click)="backToModes()">← Change Travel Type ({{ travelMode }})</button>
 
     <div *ngIf="travelMode !== 'Hotel' && travelMode !== 'Package'" class="form-grid">
 
       <label>From City
-        <input name="fromLoc" placeholder="Enter source city" 
-               [(ngModel)]="fromLocation" required minlength="3" pattern="^[a-zA-Z ]+$">
+        <input name="fromLoc" placeholder="Enter source city (e.g. Delhi)"
+               [(ngModel)]="fromLocation" required minlength="2" pattern="^[a-zA-Z ]+$">
       </label>
 
       <label>Destination
-        <input name="toDest" placeholder="Enter destination" 
-               [(ngModel)]="toDestination" required minlength="3" pattern="^[a-zA-Z ]+$">
+        <input name="toDest" placeholder="Enter destination"
+               [(ngModel)]="toDestination" required minlength="2" pattern="^[a-zA-Z –-]+$">
       </label>
 
       <label>Travel Date
@@ -104,12 +129,12 @@
 
       <label *ngIf="travelMode === 'Flight' && tripType === 'round'">
         Return Date
-        <input name="rDate" type="date" [min]="travelDate" [(ngModel)]="returnDate" required>
+        <input name="rDate" type="date" [min]="travelDate || today" [(ngModel)]="returnDate" required>
       </label>
 
       <label>Class / Type
         <select name="tClass" [(ngModel)]="travelClass" required>
-          <option value="" disabled selected>Select Class</option>
+          <option value="" disabled>Select Class</option>
           <option *ngIf="travelMode==='Flight'">Economy</option>
           <option *ngIf="travelMode==='Flight'">Premium Economy</option>
           <option *ngIf="travelMode==='Flight'">Business</option>
@@ -126,18 +151,18 @@
 
     <div *ngIf="travelMode === 'Hotel'" class="form-grid">
       <label>Hotel Location
-        <input name="hLoc" placeholder="City / Area" 
-               [(ngModel)]="toDestination" required minlength="3" pattern="^[a-zA-Z ]+$">
+        <input name="hLoc" placeholder="City / Destination"
+               [(ngModel)]="toDestination" required minlength="2" pattern="^[a-zA-Z –-]+$">
       </label>
       <label>Check-in Date
         <input name="checkIn" type="date" [min]="today" [(ngModel)]="checkIn" required>
       </label>
       <label>Check-out Date
-        <input name="checkOut" type="date" [min]="checkIn" [(ngModel)]="checkOut" required>
+        <input name="checkOut" type="date" [min]="checkIn || today" [(ngModel)]="checkOut" required>
       </label>
       <label>Hotel Category
         <select name="hCat" [(ngModel)]="hotelType" required>
-          <option value="" disabled selected>Select Category</option>
+          <option value="" disabled>Select Category</option>
           <option>3 Star</option>
           <option>4 Star</option>
           <option>5 Star</option>
@@ -149,19 +174,19 @@
     <div *ngIf="travelMode === 'Package'" class="form-grid">
       <label>Select Package
         <select name="pName" [(ngModel)]="packageName" required>
-          <option value="" disabled selected>Select Package</option>
-          <option>Manali Package</option>
-          <option>Goa Package</option>
-          <option>Kerala Package</option>
-          <option>Darjeeling Package</option>
+          <option value="" disabled>Select Package</option>
+          <option *ngFor="let pkg of packageChoices" [value]="pkg">{{ pkg }}</option>
         </select>
       </label>
-      <label>Duration (Days)
-        <input name="pDays" type="number" min="1" [(ngModel)]="packageDays" required>
+      <label>Preferred Start Date
+        <input name="pDate" type="date" [min]="today" [(ngModel)]="travelDate" required>
       </label>
-      <label>Hotel Type
+      <label>Duration (Days)
+        <input name="pDays" type="number" min="1" max="21" [(ngModel)]="packageDays" required>
+      </label>
+      <label>Stay Tier
         <select name="pHotel" [(ngModel)]="hotelType" required>
-          <option value="" disabled selected>Select Type</option>
+          <option value="" disabled>Select Tier</option>
           <option>Standard</option>
           <option>Luxury</option>
         </select>
@@ -169,44 +194,79 @@
     </div>
 
     <div class="passengers">
-      <label>Adults
+      <label>Adults (12+ yrs)
         <input name="adultCount" type="number" min="1" max="10" [(ngModel)]="adults" required>
       </label>
-      <label>Children
+      <label>Children (Under 12 — 30% Off)
         <input name="childCount" type="number" min="0" max="10" [(ngModel)]="children" required>
       </label>
     </div>
 
-    <button type="submit" class="search-btn" [disabled]="searchForm.invalid">Search</button>
+    <button type="submit" class="search-btn" [disabled]="searchForm.invalid || isLoading">
+      {{ isLoading ? 'Searching best fares...' : 'Search Available Options →' }}
+    </button>
   </form>
 
+  <!-- STEP 3: RESULTS -->
   <div class="results" *ngIf="step === 3">
     <div class="results-header">
-      <h3>Available {{ travelMode }} Options</h3>
-      <button class="back-btn" (click)="backToSearch()">← Modify Search</button>
-    </div>
-    <div class="result-card" *ngFor="let r of results">
       <div>
-        <strong>{{ r.name }}</strong>
-        <p>Departure: {{ r.time }}</p>
-        <p>Fare: ₹{{ r.price }}</p>
+        <h3>Available {{ travelMode }} Options</h3>
+        <p class="route-summary">
+          {{ toDestination || packageName }} • {{ adults + children }} Traveler(s)
+          <span *ngIf="travelClass || hotelType"> • {{ travelClass || hotelType }}</span>
+        </p>
       </div>
-      <button (click)="selectOption(r)">Select</button>
+      <div class="results-controls">
+        <select [(ngModel)]="resultSort" (change)="sortResults()" class="sort-select" aria-label="Sort results">
+          <option value="price-asc">Price: Low → High</option>
+          <option value="price-desc">Price: High → Low</option>
+          <option value="name">Provider: A → Z</option>
+        </select>
+        <button type="button" class="back-btn" (click)="backToSearch()">← Modify Search</button>
+      </div>
+    </div>
+
+    <div class="result-card" *ngFor="let r of results">
+      <div class="result-info">
+        <div class="result-title-line">
+          <strong>{{ r.name }}</strong>
+          <span class="seats-badge">{{ r.seatsLeft }} left</span>
+        </div>
+        <p class="result-meta">🕒 {{ r.time }} • ⏱ {{ r.duration }}</p>
+        <p class="result-amenities">✨ {{ r.amenities }}</p>
+      </div>
+      <div class="result-action">
+        <div class="fare-box">
+          <span class="fare-amount">₹{{ r.price | number }}</span>
+          <small>per adult</small>
+        </div>
+        <button type="button" (click)="selectOption(r)">Select →</button>
+      </div>
     </div>
   </div>
 
+  <!-- STEP 4: PASSENGERS, PROMO & SUMMARY -->
   <form #bookingForm="ngForm" class="booking-form" *ngIf="step === 4" (ngSubmit)="confirmPassengers()">
-    
-    <button type="button" class="back-btn" (click)="backToResults()">← Back to Results</button>
+
+    <button type="button" class="back-btn" (click)="backToResults()">← Back to Options</button>
+
+    <div class="summary-banner" *ngIf="selectedOption">
+      <div>
+        <h4>{{ selectedOption.name }} ({{ travelMode }})</h4>
+        <p>{{ fromLocation ? fromLocation + ' → ' : '' }}{{ toDestination || packageName }} • {{ travelDate || checkIn || today }} at {{ selectedOption.time }}</p>
+      </div>
+      <span class="tier-pill">{{ travelClass || hotelType || 'Standard' }}</span>
+    </div>
 
     <h3>Passenger Details</h3>
     <div class="passenger-box" *ngFor="let p of passengers; let i = index">
-      <label>Passenger {{ i+1 }} Name
-        <input [name]="'pName'+i" placeholder="Name" 
+      <label>Passenger {{ i + 1 }} Name
+        <input [name]="'pName'+i" placeholder="Full Name"
                [(ngModel)]="p.name" required minlength="3" pattern="^[a-zA-Z ]+$">
       </label>
       <label>Age
-        <input [name]="'pAge'+i" type="number" min="1" max="110" 
+        <input [name]="'pAge'+i" type="number" min="1" max="110"
                [(ngModel)]="p.age" required>
       </label>
     </div>
@@ -214,12 +274,12 @@
     <h3>Contact Details</h3>
     <div class="form-grid">
       <label>Full Name
-        <input name="cName" placeholder="Full Name" 
+        <input name="cName" placeholder="Full Name"
                [(ngModel)]="contactName" required minlength="3" pattern="^[a-zA-Z ]+$">
       </label>
 
       <label>Email Address
-        <input name="cEmail" #emailInput="ngModel" type="email" placeholder="example@mail.com" 
+        <input name="cEmail" #emailInput="ngModel" type="email" placeholder="example@mail.com"
                [(ngModel)]="email" required pattern="^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$">
         <span class="error-text" *ngIf="emailInput.invalid && emailInput.touched">
           Please enter a valid email.
@@ -227,7 +287,7 @@
       </label>
 
       <label>Mobile Number
-        <input name="cMobile" #mobileInput="ngModel" type="tel" placeholder="10-digit Mobile" 
+        <input name="cMobile" #mobileInput="ngModel" type="tel" placeholder="10-digit Mobile"
                [(ngModel)]="mobile" required pattern="^[0-9]{10}$">
         <span class="error-text" *ngIf="mobileInput.invalid && mobileInput.touched">
           Must be exactly 10 digits.
@@ -235,26 +295,68 @@
       </label>
     </div>
 
-    <button type="submit" class="search-btn" [disabled]="bookingForm.invalid">
-      Confirm Booking 🚀
+    <!-- PROMO CODE & FARE BREAKDOWN -->
+    <div class="checkout-summary-grid">
+      <div class="promo-card">
+        <h4>🏷️ Have a Promo Code?</h4>
+        <div class="promo-input-row">
+          <input
+            type="text"
+            name="promoInput"
+            [(ngModel)]="promoInput"
+            placeholder="Enter MYFIRSTTRAVEL"
+            [disabled]="!!appliedPromo"
+          />
+          <button type="button" *ngIf="!appliedPromo" (click)="applyPromo()">Apply</button>
+          <button type="button" class="remove-promo" *ngIf="appliedPromo" (click)="removePromo()">Remove</button>
+        </div>
+        <p class="promo-msg" [class.error]="promoError" *ngIf="promoMessage">{{ promoMessage }}</p>
+      </div>
+
+      <div class="fare-breakdown-card">
+        <h4>💳 Fare Summary</h4>
+        <div class="fare-line">
+          <span>Base Fare ({{ adults }} Adult<span *ngIf="children > 0">, {{ children }} Child</span>)</span>
+          <strong>₹{{ baseFare | number }}</strong>
+        </div>
+        <div class="fare-line">
+          <span>Taxes & Service Fees (5%)</span>
+          <strong>₹{{ taxesAndFees | number }}</strong>
+        </div>
+        <div class="fare-line discount" *ngIf="promoDiscount > 0">
+          <span>Promo Discount ({{ appliedPromo }})</span>
+          <strong>−₹{{ promoDiscount | number }}</strong>
+        </div>
+        <div class="fare-line total">
+          <span>Total Payable</span>
+          <strong>₹{{ totalPayable | number }}</strong>
+        </div>
+      </div>
+    </div>
+
+    <button type="submit" class="search-btn" [disabled]="bookingForm.invalid || isLoading">
+      {{ isLoading ? 'Confirming Reservation...' : 'Confirm & Pay ₹' + (totalPayable | number) + ' 🚀' }}
     </button>
   </form>
 
+  <!-- MODAL NOTIFICATION -->
   <div class="modal-overlay" *ngIf="notificationMessage">
     <div class="modal-box" [ngClass]="notificationType">
       <h2 *ngIf="notificationType === 'success'">✅ Success!</h2>
       <h2 *ngIf="notificationType === 'info'">ℹ️ Notice</h2>
       <h2 *ngIf="notificationType === 'error'">⚠️ Error</h2>
-      
+
       <p>{{ notificationMessage }}</p>
-      
-      <button class="modal-btn" (click)="closeNotification()">OK</button>
+
+      <button type="button" class="modal-btn" (click)="closeNotification()">
+        {{ notificationType === 'success' ? 'View My Tickets →' : 'OK' }}
+      </button>
     </div>
   </div>
 
   <div class="offer-strip">
     <div class="offer-text">
-      🎉 Flat 10% OFF on first booking — Use code <b>MYFIRSTTRAVEL</b> — Limited Time Offer 🎉
+      🎉 Flat 10% OFF on your booking — Use code <b>MYFIRSTTRAVEL</b> at checkout — Limited Time Offer 🎉
     </div>
   </div>
 

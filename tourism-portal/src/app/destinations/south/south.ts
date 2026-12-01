@@ -1,11 +1,10 @@
 import { Component } from '@angular/core';
+import { AllComponent } from '../all/all';
 
 @Component({
   selector: 'app-south',
-  imports: [],
-  templateUrl: './south.html',
-  styleUrl: './south.css',
+  standalone: true,
+  imports: [AllComponent],
+  template: `<app-all forcedRegion="South"></app-all>`,
 })
-export class SouthComponent {
-
-}
+export class SouthComponent {}

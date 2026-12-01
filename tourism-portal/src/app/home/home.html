@@ -1,62 +1,194 @@
 <div class="home-wrapper">
 
   <div class="hero-header">
+    <span class="hero-pill">🇮🇳 {{ totalDestinationsCount }}+ Curated Destinations Across India</span>
     <h1>Explore Incredible India</h1>
     <p class="quote">“Discover timeless beauty, culture, and unforgettable journeys.”</p>
+
+    <form class="hero-search-bar" (ngSubmit)="searchDestinations()">
+      <i class="fa-solid fa-magnifying-glass search-icon"></i>
+      <input
+        type="text"
+        name="heroSearch"
+        [(ngModel)]="heroSearch"
+        placeholder="Search Manali, Goa, Hampi, Rajasthan..."
+        aria-label="Search destinations"
+      />
+      <button type="submit">Explore</button>
+    </form>
   </div>
 
+  <!-- TRAVEL STYLES -->
+  <div class="category-row">
+    <button
+      type="button"
+      class="category-item"
+      *ngFor="let style of travelStyles"
+      (click)="exploreCategory(style.type)"
+    >
+      <div class="icon-circle">{{ style.icon }}</div>
+      <span>{{ style.label }}</span>
+    </button>
+  </div>
+
+  <!-- POPULAR DESTINATIONS -->
   <div class="places-section">
     <h2>Popular Tourist Places</h2>
     <div class="places-grid">
-      <div class="place-card" *ngFor="let place of popularPlaces" 
-           [routerLink]="['/destinations']" [queryParams]="{ search: place.name }">
+      <div
+        class="place-card"
+        *ngFor="let place of popularPlaces"
+        [routerLink]="['/destinations']"
+        [queryParams]="{ search: place.name }"
+      >
         <div class="card-img-wrapper">
-          <img [src]="place.image" alt="{{ place.name }}">
-          <button class="wishlist-btn" [class.saved]="authService.isInWishlist(place)" 
-                  (click)="toggleWishlist($event, place)">
+          <img [src]="place.image" [alt]="place.name" loading="lazy" />
+          <span class="type-pill">{{ place.type }}</span>
+          <button
+            type="button"
+            class="wishlist-btn"
+            [class.saved]="authService.isInWishlist(place)"
+            (click)="toggleWishlist($event, place)"
+            [attr.aria-label]="'Toggle wishlist for ' + place.name"
+          >
             {{ authService.isInWishlist(place) ? '❤️' : '🤍' }}
           </button>
         </div>
-        <h3>{{ place.name }}</h3>
+        <div class="place-card-body">
+          <div class="place-title-row">
+            <h3>{{ place.name }}</h3>
+            <span class="rating-tag">★ {{ place.rating }}</span>
+          </div>
+          <p class="place-loc">📍 {{ place.location }}</p>
+          <div class="place-footer">
+            <span class="price-tag">From ₹{{ place.price | number }}</span>
+            <span class="explore-link">Details →</span>
+          </div>
+        </div>
       </div>
     </div>
 
     <div class="view-btn-wrapper">
       <button class="view-all-btn" routerLink="/destinations">
-        Explore All Destinations →
+        Explore All {{ totalDestinationsCount }} Destinations →
       </button>
     </div>
   </div>
 
-  <div class="reviews-section">
-    <h2>What Travelers Say</h2>
-    <div class="reviews-grid">
-      <div class="review-card">
-        <div class="stars">⭐⭐⭐⭐⭐</div>
-        <p>"YatraVerse made our Goa trip seamless. The booking process was so smooth!"</p>
-        <strong>- Rahul S.</strong>
-      </div>
-      <div class="review-card">
-        <div class="stars">⭐⭐⭐⭐⭐</div>
-        <p>"I loved the wishlist feature. It helped me plan my entire Rajasthan tour perfectly."</p>
-        <strong>- Priya M.</strong>
-      </div>
-      <div class="review-card">
-        <div class="stars">⭐⭐⭐⭐⭐</div>
-        <p>"Best prices and secure booking. Highly recommend!"</p>
-        <strong>- Amit K.</strong>
+  <!-- EXPLORE BY REGION (REDESIGNED VISUAL SHOWCASE) -->
+  <section class="regions-section">
+    <div class="section-head">
+      <span class="section-eyebrow">CURATED GEOGRAPHY</span>
+      <h2>Explore India by Region</h2>
+      <p class="section-sub">Pick a corner of India and discover its signature landscapes, heritage, and local experiences.</p>
+    </div>
+
+    <div class="regions-grid">
+      <a class="region-card" *ngFor="let reg of regions" [routerLink]="reg.route">
+        <img [src]="reg.image" [alt]="reg.name" class="region-bg" loading="lazy" />
+        <div class="region-overlay"></div>
+        <div class="region-content">
+          <div class="region-top">
+            <span class="region-count">{{ reg.count }} Places</span>
+            <span class="region-arrow">↗</span>
+          </div>
+          <div class="region-bottom">
+            <h3>{{ reg.name }}</h3>
+            <p>{{ reg.tag }}</p>
+            <div class="region-chips">
+              <span *ngFor="let h of reg.highlights">{{ h }}</span>
+            </div>
+          </div>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <!-- ABOUT US SECTION (WEBSITE + CREATOR STORY) -->
+  <section class="showcase-band" id="about-us">
+    <div class="showcase-text">
+      <span class="section-eyebrow">ABOUT US &amp; CREATOR</span>
+      <h2>YatraVerse — Built by Dharavath Manoj</h2>
+      <p>
+        YatraVerse is a modern Indian tourism &amp; booking portal created to make discovering and planning trips across India effortless. Instead of browsing scattered guides, travelers can filter {{ totalDestinationsCount }} curated destinations by region, vibe, rating, and budget, save favorites to a personal wishlist, and complete multi-mode bookings for flights, trains, buses, hotels, and packages with instant E-Tickets.
+      </p>
+      <p class="creator-story">
+        Hi, I’m <strong>Dharavath Manoj</strong>, a B.Tech student motivated to build real-world, impactful web products that combine clean design with practical engineering. Inspired by India’s diverse travel culture, I built YatraVerse using Angular, TypeScript, and a Node.js + JSON Server backend so anyone can explore incredible destinations seamlessly across desktop and mobile devices.
+      </p>
+      <div class="showcase-actions">
+        <button type="button" class="view-all-btn" routerLink="/about">Read Full About Us →</button>
+        <button type="button" class="outline-cta-btn" routerLink="/contact">Contact Manoj</button>
       </div>
     </div>
-  </div>
 
-  <div class="about-card">
-    <h2>About YatraVerse</h2>
-    <p>YatraVerse is a modern travel platform designed to simplify the way people explore India. We provide reliable data and smooth digital experiences.</p>
-  </div>
+    <div class="showcase-stats">
+      <div class="metric-tile">
+        <strong>{{ totalDestinationsCount }}+</strong>
+        <span>Connected Destinations</span>
+      </div>
+      <div class="metric-tile">
+        <strong>28+</strong>
+        <span>States &amp; UTs</span>
+      </div>
+      <div class="metric-tile">
+        <strong>4.9 ★</strong>
+        <span>Traveler Satisfaction</span>
+      </div>
+      <div class="metric-tile">
+        <strong>10% OFF</strong>
+        <span>Code: MYFIRSTTRAVEL</span>
+      </div>
+    </div>
+  </section>
 
+  <!-- REVIEWS -->
+  <section class="reviews-section">
+    <div class="section-head">
+      <span class="section-eyebrow">TRAVELER STORIES</span>
+      <h2>What Travelers Say</h2>
+    </div>
+    <div class="reviews-grid">
+      <div class="review-card">
+        <div class="review-top">
+          <div class="rev-avatar">RS</div>
+          <div>
+            <strong>Rahul Sharma</strong>
+            <small>Goa Beach Escape</small>
+          </div>
+          <span class="rev-stars">★ 5.0</span>
+        </div>
+        <p>"YatraVerse made our Goa trip seamless. Comparing options and getting our digital ticket took under two minutes!"</p>
+      </div>
+      <div class="review-card">
+        <div class="review-top">
+          <div class="rev-avatar">PM</div>
+          <div>
+            <strong>Priya Mehta</strong>
+            <small>Rajasthan Heritage Tour</small>
+          </div>
+          <span class="rev-stars">★ 5.0</span>
+        </div>
+        <p>"The wishlist and travel guides helped me organize Jaipur, Udaipur, and Jaisalmer into one unforgettable itinerary."</p>
+      </div>
+      <div class="review-card">
+        <div class="review-top">
+          <div class="rev-avatar">AK</div>
+          <div>
+            <strong>Amit Kulkarni</strong>
+            <small>Ladakh Expedition</small>
+          </div>
+          <span class="rev-stars">★ 4.9</span>
+        </div>
+        <p>"Transparent fare breakdown, instant promo discount, and super clean mobile navigation on the road."</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRAVELER'S GUIDE & INTERACTIVE FAQ -->
   <div class="guide-section">
     <div class="guide-header">
-      <h2>📖 Traveler's Guide & FAQ</h2>
+      <span class="section-eyebrow">HOW IT WORKS</span>
+      <h2>📖 Traveler's Guide &amp; FAQ</h2>
       <p>Everything you need to know before you hit the road.</p>
     </div>
 
@@ -64,70 +196,65 @@
       <div class="guide-card">
         <div class="guide-icon">01</div>
         <h4>Pick your Vibe</h4>
-        <p>Select between Flights, Trains, or Packages to start your journey.</p>
+        <p>Select between Flights, Trains, Buses, Hotels, or Tour Packages to start your journey.</p>
       </div>
       <div class="guide-card">
         <div class="guide-icon">02</div>
         <h4>Verify Details</h4>
-        <p>Check availability and real-time pricing for your chosen dates.</p>
+        <p>Compare options, add traveler info, and apply promo code <strong>MYFIRSTTRAVEL</strong> for 10% off.</p>
       </div>
       <div class="guide-card">
         <div class="guide-icon">03</div>
         <h4>Fly Away</h4>
-        <p>Confirm your booking and receive your digital pass instantly.</p>
+        <p>Confirm your booking and view or print your digital E-Ticket pass anytime in My Bookings.</p>
       </div>
     </div>
 
     <div class="faq-container">
-      <div class="faq-item">
-        <h5>❓ How do I cancel a booking?</h5>
-        <p>You can cancel any trip via the 'My Bookings' section at least 24 hours before departure.</p>
-      </div>
-      <div class="faq-item">
-        <h5>❓ Is my payment secure?</h5>
-        <p>Yes, YatraVerse uses 256-bit encryption to ensure all transactions are 100% safe.</p>
-      </div>
-      <div class="faq-item">
-        <h5>❓ Can I book for a group?</h5>
-        <p>Absolutely! You can add up to 10 passengers in a single booking flow.</p>
+      <div class="faq-item" *ngFor="let faq of faqs; let i = index" (click)="toggleFaq(i)">
+        <div class="faq-question">
+          <h5>❓ {{ faq.q }}</h5>
+          <span class="faq-toggle">{{ faq.open ? '−' : '+' }}</span>
+        </div>
+        <p *ngIf="faq.open">{{ faq.a }}</p>
       </div>
     </div>
   </div>
+
+  <!-- READY TO TRAVEL CTA -->
+  <section class="prefooter-cta">
+    <h2>Ready for Your Next Indian Adventure?</h2>
+    <p>Browse destinations by region, save your favorites, and book in minutes.</p>
+    <div class="prefooter-buttons">
+      <button type="button" class="view-all-btn" routerLink="/destinations">Explore Destinations →</button>
+      <button type="button" class="outline-cta-btn" routerLink="/booking">Book a Tour</button>
+    </div>
+  </section>
 
   <div class="perks-bar">
     <div class="perk"><span class="perk-icon">🔒</span> Secure Booking</div>
     <div class="perk"><span class="perk-icon">🏷️</span> Best Price Guarantee</div>
+    <div class="perk"><span class="perk-icon">🎫</span> Instant Digital Pass</div>
     <div class="perk"><span class="perk-icon">🎧</span> 24/7 Support</div>
   </div>
 
- <div class="footer-section">
+  <div class="footer-section">
     <div class="social-links">
-      <a href="https://www.facebook.com/share/1Aa5f7X4CW/" 
-         target="_blank" 
-         class="social-icon facebook">
-         <i class="fa-brands fa-facebook-f"></i>
+      <a href="https://www.facebook.com/share/1Aa5f7X4CW/" target="_blank" class="social-icon facebook" aria-label="Facebook">
+        <i class="fa-brands fa-facebook-f"></i>
       </a>
-
-      <a href="https://www.instagram.com/manojjj_dharavath" 
-         target="_blank" 
-         class="social-icon instagram">
-         <i class="fa-brands fa-instagram"></i>
+      <a href="https://www.instagram.com/manojjj_dharavath" target="_blank" class="social-icon instagram" aria-label="Instagram">
+        <i class="fa-brands fa-instagram"></i>
       </a>
-
-      <a href="https://x.com/DharavathManoj9" 
-         target="_blank" 
-         class="social-icon twitter">
-         <i class="fa-brands fa-x-twitter"></i>
+      <a href="https://x.com/DharavathManoj9" target="_blank" class="social-icon twitter" aria-label="X Twitter">
+        <i class="fa-brands fa-x-twitter"></i>
       </a>
-
-      <a href="https://wa.me/919704692620" 
-         target="_blank" 
-         class="social-icon whatsapp">
-         <i class="fa-brands fa-whatsapp"></i>
+      <a href="https://wa.me/919704692620" target="_blank" class="social-icon whatsapp" aria-label="WhatsApp">
+        <i class="fa-brands fa-whatsapp"></i>
       </a>
     </div>
     <p>© 2026 YatraVerse. All Rights Reserved.</p>
-</div>
+  </div>
 
   <div class="toast-message" [class.show]="isToastVisible">{{ toastMessage }}</div>
 </div>
